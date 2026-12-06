@@ -1,6 +1,7 @@
 MIT License
 
-Copyright (c) 2026 Predictive Labs Ltd
+Copyright (c) 2026 Predictive Labs Ltd (Upstream FastBI foundation, commit e663188c90026118a769788c4e7ca5098c915721)
+Copyright (c) 2026 Amir Hossein Enayati (DataPilot AI extensions and original modules)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

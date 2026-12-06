@@ -1,63 +1,8 @@
 services:
-  fastbi:
+  datapilot:
     build: .
     ports:
-      - "5008:5008"
-    environment:
-      FASTBI_DB: /data/fastbi.sqlite
-      FASTBI_PORT: "5008"
-      MODEL_PROVIDER: ${MODEL_PROVIDER:-xai}
-      MODEL_NAME: ${MODEL_NAME:-grok-4.5}
-      XAI_API_KEY: ${XAI_API_KEY:-}
-      FREE_QUERIES: ${FREE_QUERIES:-3}
-      GUEST_WINDOW_DAYS: ${GUEST_WINDOW_DAYS:-30}
-      RATE_LIMIT_ANON: ${RATE_LIMIT_ANON:-20}
-      RATE_LIMIT_AUTH: ${RATE_LIMIT_AUTH:-60}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
-      DATABASE_URL_PROD: ${DATABASE_URL_PROD:-}
-      FASTBI_RAG_EMBEDDING_PROVIDER: ${FASTBI_RAG_EMBEDDING_PROVIDER:-openai}
-      FASTBI_RAG_EMBEDDING_MODEL: ${FASTBI_RAG_EMBEDDING_MODEL:-text-embedding-3-small}
-      FASTBI_RAG_EMBEDDING_DIMENSIONS: ${FASTBI_RAG_EMBEDDING_DIMENSIONS:-1536}
-      FASTBI_RAG_CHUNK_SIZE: ${FASTBI_RAG_CHUNK_SIZE:-1200}
-      FASTBI_RAG_CHUNK_OVERLAP: ${FASTBI_RAG_CHUNK_OVERLAP:-150}
-      FASTBI_RAG_TOP_K: ${FASTBI_RAG_TOP_K:-6}
-      FASTBI_RAG_FAISS_PATH: ${FASTBI_RAG_FAISS_PATH:-/data/fastbi-rag.faiss}
-      FASTBI_ADMIN_PASSWORD: ${FASTBI_ADMIN_PASSWORD:-}
-      FASTBI_SECRET: ${FASTBI_SECRET:-}
-      FASTBI_GRAPH_ENABLED: ${FASTBI_GRAPH_ENABLED:-1}
-      FASTBI_GRAPH_AUTOSEED: ${FASTBI_GRAPH_AUTOSEED:-1}
-      FASTBI_GRAPH_ADMIN_EMAILS: ${FASTBI_GRAPH_ADMIN_EMAILS:-admin@fastbi.example}
-      NEO4J_URI: ${NEO4J_URI:-bolt://neo4j:7687}
-      NEO4J_USER: ${NEO4J_USER:-neo4j}
-      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-fastbi-local-change-me}
-      NEO4J_DATABASE: ${NEO4J_DATABASE:-neo4j}
-    volumes:
-      - fastbi-data:/data
-    depends_on:
-      neo4j:
-        condition: service_healthy
-  neo4j:
-    image: neo4j:5.26-community
-    environment:
-      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-fastbi-local-change-me}
-      NEO4J_USER: ${NEO4J_USER:-neo4j}
-      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-fastbi-local-change-me}
-      NEO4J_server_memory_heap_initial__size: 256m
-      NEO4J_server_memory_heap_max__size: 768m
-      NEO4J_server_memory_pagecache_size: 256m
-    ports:
-      - "127.0.0.1:7474:7474"
-      - "127.0.0.1:7687:7687"
-    volumes:
-      - fastbi-neo4j-data:/data
-    healthcheck:
-      test: ["CMD-SHELL", "cypher-shell -u $${NEO4J_USER:-neo4j} -p '$${NEO4J_PASSWORD:-fastbi-local-change-me}' 'RETURN 1' >/dev/null 2>&1"]
-      interval: 10s
-      timeout: 5s
-      retries: 20
-      start_period: 30s
-volumes:
-  fastbi-data:
-  fastbi-neo4j-data:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    restart: unless-stopped

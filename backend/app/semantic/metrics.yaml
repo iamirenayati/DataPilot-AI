@@ -1,0 +1,267 @@
+version: "1.0"
+company:
+  name_fa: "پارس‌کالا اکسپرس"
+  name_en: "ParsKala Express"
+  synthetic_notice_fa: "تمامی داده‌ها، نام مشتریان و الگوهای سفارش در این پایگاه‌داده به‌صورت مصنوعی و با بذر قطعی (Seed: 20260401) تولید شده‌اند."
+  synthetic_notice_en: "All records, customer identities, and operational patterns in this database are 100% synthetic (deterministic seed 20260401)."
+reference_date: "2026-03-31"
+date_span:
+  start: "2025-04-01"
+  end: "2026-03-31"
+currency:
+  code: "IRT"
+  name_en: "Iranian Toman"
+  name_fa: "تومان"
+  unit_rule_en: "All monetary columns (*_toman) are stored in integer Iranian Toman (IRT), never Rial."
+  unit_rule_fa: "تمامی ستون‌های مالی (*_toman) با واحد عدد صحیح تومان (IRT) ذخیره شده‌اند و با ریال ترکیب نمی‌شوند."
+
+metrics:
+  gross_revenue:
+    id: "gross_revenue"
+    name_en: "Gross Revenue"
+    name_fa: "درآمد ناخالص"
+    unit: "IRT"
+    formula_en: "SUM(orders.gross_amount_toman) for non-cancelled orders (status != 'cancelled')."
+    formula_fa: "مجموع مبلغ ناخالص سفارش‌ها (gross_amount_toman) برای سفارش‌های غیرلغوشده (status != 'cancelled')."
+    sql_expression: "SUM(CASE WHEN o.status != 'cancelled' THEN o.gross_amount_toman ELSE 0 END)"
+    tables: ["orders"]
+    assumptions_en:
+      - "Excludes cancelled orders before fulfillment."
+      - "Measured prior to item discounts, shipping fees, and refunds."
+    assumptions_fa:
+      - "سفارش‌های لغوشده (cancelled) از محاسبه خارج می‌شوند."
+      - "پیش از کسر تخفیف، هزینه ارسال و مبالغ مستردشده محاسبه می‌شود."
+    synonyms_en: ["gross sales", "gross revenue", "total order value before discount"]
+    synonyms_fa: ["فروش ناخالص", "درآمد ناخالص", "مبلغ کل قبل از تخفیف"]
+
+  net_revenue:
+    id: "net_revenue"
+    name_en: "Net Revenue"
+    name_fa: "درآمد خالص"
+    unit: "IRT"
+    formula_en: "SUM(orders.net_amount_toman) for non-cancelled orders minus SUM(returns.refund_amount_toman) for approved/refunded returns, pre-aggregated by order_id to prevent 1:N join fan-out."
+    formula_fa: "مجموع مبلغ خالص سفارش‌های غیرلغوشده منهای مجموع مبالغ بازپرداخت‌شده/تاییدشده مرجوعی (تجمیع‌شده در سطح order_id برای جلوگیری از تکرار سطرها)."
+    sql_expression: "SUM(o.net_amount_toman - COALESCE(r.refunded_toman, 0))"
+    tables: ["orders", "returns"]
+    assumptions_en:
+      - "Excludes cancelled orders (status != 'cancelled')."
+      - "Deducts only returns with return_status IN ('refunded', 'approved')."
+      - "Returns are pre-aggregated per order_id in a CTE before joining to orders."
+    assumptions_fa:
+      - "سفارش‌های لغوشده لحاظ نمی‌شوند."
+      - "تنها مرجوعی‌های تاییدشده یا بازپرداخت‌شده (approved/refunded) کسر می‌شوند."
+      - "جدول مرجوعی پیش از اتصال در CTE در سطح سفارش تجمیع می‌شود تا تکرار سطر رخ ندهد."
+    synonyms_en: ["net revenue", "net sales", "revenue", "sales", "turnover"]
+    synonyms_fa: ["درآمد خالص", "فروش خالص", "فروش", "درآمد", "میزان فروش"]
+
+  average_order_value:
+    id: "average_order_value"
+    name_en: "Average Order Value (AOV)"
+    name_fa: "میانگین مبلغ سفارش (AOV)"
+    unit: "IRT"
+    formula_en: "AVG(orders.net_amount_toman) across non-cancelled orders."
+    formula_fa: "میانگین مبلغ خالص پرداختی سفارش‌ها (net_amount_toman) برای سفارش‌های غیرلغوشده."
+    sql_expression: "ROUND(AVG(o.net_amount_toman), 0)"
+    tables: ["orders"]
+    assumptions_en:
+      - "Calculated over non-cancelled orders using order net_amount_toman (after discounts, inclusive of shipping)."
+    assumptions_fa:
+      - "بر اساس مبلغ نهایی سفارش‌های غیرلغوشده (پس از تخفیف و با احتساب هزینه ارسال) محاسبه می‌شود."
+    synonyms_en: ["aov", "average order value", "average basket", "mean order amount"]
+    synonyms_fa: ["میانگین مبلغ سفارش", "متوسط سبد خرید", "میانگین ارزش سفارش", "میانگین سفارش"]
+
+  return_rate:
+    id: "return_rate"
+    name_en: "Order Return Rate"
+    name_fa: "نرخ مرجوعی سفارش"
+    unit: "%"
+    formula_en: "100.0 * COUNT(DISTINCT returned orders) / COUNT(non-cancelled orders)."
+    formula_fa: "درصد سفارش‌های مرجوعی (status = 'returned') از کل سفارش‌های غیرلغوشده."
+    sql_expression: "ROUND(100.0 * SUM(CASE WHEN o.status = 'returned' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2)"
+    tables: ["orders", "returns"]
+    assumptions_en:
+      - "Denominator excludes cancelled orders."
+      - "At product level, return count and item return rate are computed over order_items joined to returns."
+    assumptions_fa:
+      - "مخرج کسر شامل سفارش‌های غیرلغوشده است."
+      - "در سطح کالا، تعداد مرجوعی و نرخ مرجوعی اقلام از اتصال order_items و returns محاسبه می‌شود."
+    synonyms_en: ["return rate", "refund rate", "returned percentage"]
+    synonyms_fa: ["نرخ مرجوعی", "درصد مرجوعی", "برگشت کالا", "بیشترین مرجوعی"]
+
+  delay_rate:
+    id: "delay_rate"
+    name_en: "Delivery Delay Rate"
+    name_fa: "نرخ تاخیر ارسال"
+    unit: "%"
+    formula_en: "100.0 * SUM(shipments.is_delayed) / COUNT(delivered shipments)."
+    formula_fa: "درصد مرسوله‌های تحویل‌شده که زمان تحویل آن‌ها از SLA منطقه بیشتر بوده است (is_delayed = 1)."
+    sql_expression: "ROUND(100.0 * SUM(s.is_delayed) / NULLIF(COUNT(*), 0), 2)"
+    tables: ["shipments", "delivery_zones"]
+    assumptions_en:
+      - "Evaluated strictly on completed deliveries (shipment_status = 'delivered')."
+      - "Delay is defined as delivery_hours > zone sla_hours."
+    assumptions_fa:
+      - "صرفاً برای مرسوله‌های تحویل‌شده (shipment_status = 'delivered') محاسبه می‌شود."
+      - "تاخیر یعنی عبور زمان تحویل واقعی از سقف SLA منطقه."
+    synonyms_en: ["delay rate", "late delivery", "sla breach rate", "shipping delay"]
+    synonyms_fa: ["نرخ تاخیر", "تاخیر ارسال", "تاخیر در ارسال", "بدقولی ارسال"]
+
+  repeat_purchase_rate:
+    id: "repeat_purchase_rate"
+    name_en: "Repeat Purchase Rate"
+    name_fa: "نرخ خرید مجدد"
+    unit: "%"
+    formula_en: "100.0 * COUNT(active customers with >= 2 non-cancelled orders) / COUNT(active customers with >= 1 non-cancelled order)."
+    formula_fa: "درصد مشتریان فعال دارای ۲ سفارش غیرلغوشده یا بیشتر نسبت به کل مشتریان دارای حداقل ۱ سفارش غیرلغوشده."
+    sql_expression: "ROUND(100.0 * SUM(CASE WHEN order_cnt >= 2 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2)"
+    tables: ["orders", "customers"]
+    assumptions_en:
+      - "Measured across the active 12-month window (2025-04-01 to 2026-03-31) excluding cancelled orders."
+    assumptions_fa:
+      - "در بازه ۱۲ ماهه (۲۰۲۵-۰۴-۰۱ تا ۲۰۲۶-۰۳-۳۱) و بدون احتساب سفارش‌های لغوشده محاسبه می‌شود."
+    synonyms_en: ["repeat purchase rate", "repeat rate", "retention rate", "returning customers"]
+    synonyms_fa: ["نرخ خرید مجدد", "خرید مجدد", "مشتریان وفادار", "تکرار خرید"]
+
+tables:
+  delivery_zones:
+    description_en: "Iranian logistics zones with SLA targets and base shipping fees."
+    description_fa: "مناطق ارسال لجستیک به همراه سقف زمان تعهد (SLA) و هزینه پایه ارسال."
+    primary_key: "zone_id"
+    foreign_keys: []
+    enums:
+      zone_code: ["tehran_central", "tehran_suburbs", "isfahan", "mashhad", "shiraz", "tabriz", "ahvaz_south", "rasht_north"]
+    columns:
+      zone_id: "INTEGER PK"
+      zone_code: "TEXT UNIQUE"
+      zone_name_en: "TEXT"
+      zone_name_fa: "TEXT"
+      region_group: "TEXT"
+      sla_hours: "INTEGER (24-72)"
+      base_shipping_toman: "INTEGER (IRT)"
+
+  customers:
+    description_en: "Synthetic customer profiles segmented by loyalty tier."
+    description_fa: "پروفایل مصنوعی مشتریان با سطح‌بندی وفاداری."
+    primary_key: "customer_id"
+    foreign_keys: ["zone_id -> delivery_zones.zone_id"]
+    enums:
+      segment: ["retail", "loyal", "vip"]
+    columns:
+      customer_id: "INTEGER PK"
+      customer_code: "TEXT UNIQUE"
+      full_name_fa: "TEXT"
+      full_name_en: "TEXT"
+      segment: "TEXT (retail|loyal|vip)"
+      zone_id: "INTEGER FK"
+      signup_date: "TEXT (YYYY-MM-DD)"
+
+  products:
+    description_en: "85 synthetic retail SKUs across 6 e-commerce categories."
+    description_fa: "۸۵ کالای مصنوعی در ۶ دسته‌بندی فروشگاهی."
+    primary_key: "product_id"
+    foreign_keys: []
+    enums:
+      category_code: ["electronics", "home_appliances", "fashion", "beauty_health", "supermarket", "sports_outdoor"]
+    columns:
+      product_id: "INTEGER PK"
+      sku: "TEXT UNIQUE"
+      product_name_fa: "TEXT"
+      product_name_en: "TEXT"
+      category_code: "TEXT"
+      category_fa: "TEXT"
+      category_en: "TEXT"
+      unit_price_toman: "INTEGER (IRT)"
+      unit_cost_toman: "INTEGER (IRT)"
+
+  orders:
+    description_en: "7,200 synthetic e-commerce orders over 12 months (2025-04-01 to 2026-03-31)."
+    description_fa: "۷۲۰۰ سفارش مصنوعی در بازه ۱۲ ماهه (۲۰۲۵-۰۴-۰۱ تا ۲۰۲۶-۰۳-۳۱)."
+    primary_key: "order_id"
+    foreign_keys: ["customer_id -> customers.customer_id", "zone_id -> delivery_zones.zone_id"]
+    enums:
+      status: ["completed", "returned", "cancelled", "processing"]
+      channel: ["mobile_app", "web", "marketplace"]
+    columns:
+      order_id: "INTEGER PK"
+      order_number: "TEXT UNIQUE"
+      customer_id: "INTEGER FK"
+      zone_id: "INTEGER FK"
+      order_date: "TEXT (YYYY-MM-DD)"
+      order_month: "TEXT (YYYY-MM)"
+      status: "TEXT"
+      channel: "TEXT"
+      gross_amount_toman: "INTEGER (IRT)"
+      discount_toman: "INTEGER (IRT)"
+      shipping_fee_toman: "INTEGER (IRT)"
+      net_amount_toman: "INTEGER (IRT)"
+
+  order_items:
+    description_en: "Line items inside each order linking to products."
+    description_fa: "اقلام سبد خرید هر سفارش متصل به جدول کالاها."
+    primary_key: "item_id"
+    foreign_keys: ["order_id -> orders.order_id", "product_id -> products.product_id"]
+    enums: {}
+    columns:
+      item_id: "INTEGER PK"
+      order_id: "INTEGER FK"
+      product_id: "INTEGER FK"
+      quantity: "INTEGER"
+      unit_price_toman: "INTEGER (IRT)"
+      discount_toman: "INTEGER (IRT)"
+      line_total_toman: "INTEGER (IRT)"
+
+  payments:
+    description_en: "Payment gateway, wallet, BNPL, and COD settlement records."
+    description_fa: "تراکنش‌های پرداخت آنلاین، کیف‌پول، اعتبار اقساطی و پرداخت در محل."
+    primary_key: "payment_id"
+    foreign_keys: ["order_id -> orders.order_id"]
+    enums:
+      payment_method: ["online_gateway", "wallet", "bnpl", "cod"]
+      payment_status: ["paid", "refunded", "failed", "pending"]
+    columns:
+      payment_id: "INTEGER PK"
+      order_id: "INTEGER FK"
+      payment_method: "TEXT"
+      payment_status: "TEXT"
+      paid_amount_toman: "INTEGER (IRT)"
+      paid_at: "TEXT (ISO timestamp)"
+
+  shipments:
+    description_en: "Fulfillment and last-mile delivery telemetry per order."
+    description_fa: "اطلاعات لجستیک، ناوگان حمل و وضعیت تاخیر هر سفارش."
+    primary_key: "shipment_id"
+    foreign_keys: ["order_id -> orders.order_id", "zone_id -> delivery_zones.zone_id"]
+    enums:
+      carrier: ["ParsPost", "TipaxPro", "KalaExpress", "JetBar"]
+      shipment_status: ["delivered", "in_transit", "cancelled"]
+    columns:
+      shipment_id: "INTEGER PK"
+      order_id: "INTEGER UNIQUE FK"
+      zone_id: "INTEGER FK"
+      carrier: "TEXT"
+      dispatched_at: "TEXT"
+      promised_delivery_at: "TEXT"
+      delivered_at: "TEXT"
+      delivery_hours: "REAL"
+      sla_hours: "INTEGER"
+      is_delayed: "INTEGER (0|1)"
+      delay_hours: "REAL"
+      shipment_status: "TEXT"
+
+  returns:
+    description_en: "Item-level return requests, reasons, and refund amounts."
+    description_fa: "درخواست‌های مرجوعی در سطح قلم کالا، علت مرجوعی و مبلغ بازپرداخت."
+    primary_key: "return_id"
+    foreign_keys: ["order_id -> orders.order_id", "item_id -> order_items.item_id", "product_id -> products.product_id"]
+    enums:
+      return_reason: ["size_mismatch", "damaged_in_transit", "defective", "not_as_described", "changed_mind"]
+      return_status: ["refunded", "approved", "rejected"]
+    columns:
+      return_id: "INTEGER PK"
+      order_id: "INTEGER FK"
+      item_id: "INTEGER FK"
+      product_id: "INTEGER FK"
+      return_date: "TEXT (YYYY-MM-DD)"
+      return_reason: "TEXT"
+      return_status: "TEXT"
+      refund_amount_toman: "INTEGER (IRT)"
