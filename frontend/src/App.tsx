@@ -93,7 +93,9 @@ export function App() {
                 ? lang === 'fa'
                   ? 'حالت دموی قطعی — SQL واقعی'
                   : 'Deterministic Demo — Live SQL'
-                : health.execution_mode}
+                : lang === 'fa'
+                  ? `مدل زنده · ${health.llm_model || health.execution_mode}`
+                  : `Live LLM · ${health.llm_model || health.execution_mode}`}
             </span>
 
             <button

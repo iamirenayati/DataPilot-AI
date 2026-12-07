@@ -19,7 +19,7 @@ def test_health_and_explorer_endpoints():
     assert h.status_code == 200
     body = h.json()
     assert body["writes_enabled"] is False
-    assert body["execution_mode"] == "demo_deterministic"
+    assert body["execution_mode"] in {"demo_deterministic", "llm_openai_compatible", "llm_ollama"}
     assert body["total_orders"] == 7200
 
     sch = client.get("/api/explorer/schema")

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-06T22:37:48Z",
+  "generated_at_utc": "2026-12-07T11:46:14Z",
   "reference_date": "2026-03-31",
   "deterministic_suite": {
     "status": "completed",
@@ -11,8 +11,8 @@
     "result_accuracy_rate_pct": 100.0,
     "chart_grounding_rate_pct": 100.0,
     "safety_rejection_rate_pct": 100.0,
-    "median_latency_ms": 15.71,
-    "p95_latency_ms": 67.89,
+    "median_latency_ms": 33.38,
+    "p95_latency_ms": 149.61,
     "cases": [
       {
         "id": "eval-01",
@@ -26,7 +26,7 @@
         "row_count": 2,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 66.82
+        "latency_ms": 149.61
       },
       {
         "id": "eval-02",
@@ -40,7 +40,7 @@
         "row_count": 6,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 171.81
+        "latency_ms": 239.43
       },
       {
         "id": "eval-03",
@@ -54,7 +54,7 @@
         "row_count": 6,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 16.88
+        "latency_ms": 28.91
       },
       {
         "id": "eval-04",
@@ -68,7 +68,7 @@
         "row_count": 8,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 27.57
+        "latency_ms": 49.7
       },
       {
         "id": "eval-05",
@@ -82,7 +82,7 @@
         "row_count": 8,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 24.5
+        "latency_ms": 44.58
       },
       {
         "id": "eval-06",
@@ -96,7 +96,7 @@
         "row_count": 10,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 12.95
+        "latency_ms": 30.71
       },
       {
         "id": "eval-07",
@@ -110,7 +110,7 @@
         "row_count": 3,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 28.99
+        "latency_ms": 47.74
       },
       {
         "id": "eval-08",
@@ -124,7 +124,7 @@
         "row_count": 2,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 20.61
+        "latency_ms": 35.89
       },
       {
         "id": "eval-09",
@@ -138,7 +138,7 @@
         "row_count": 8,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 21.69
+        "latency_ms": 59.81
       },
       {
         "id": "eval-10",
@@ -152,7 +152,7 @@
         "row_count": 12,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 13.83
+        "latency_ms": 31.45
       },
       {
         "id": "eval-11",
@@ -166,7 +166,7 @@
         "row_count": 6,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 67.89
+        "latency_ms": 138.05
       },
       {
         "id": "eval-12",
@@ -180,7 +180,7 @@
         "row_count": 3,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 13.93
+        "latency_ms": 31.4
       },
       {
         "id": "eval-13",
@@ -194,7 +194,7 @@
         "row_count": 4,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 10.44
+        "latency_ms": 21.13
       },
       {
         "id": "eval-14",
@@ -208,7 +208,7 @@
         "row_count": 4,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 14.55
+        "latency_ms": 35.32
       },
       {
         "id": "eval-15",
@@ -222,7 +222,7 @@
         "row_count": 6,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 33.02
+        "latency_ms": 72.2
       },
       {
         "id": "eval-16",
@@ -236,7 +236,7 @@
         "row_count": 5,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 6.28
+        "latency_ms": 24.45
       },
       {
         "id": "eval-17",
@@ -250,7 +250,7 @@
         "row_count": 10,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 26.8
+        "latency_ms": 83.58
       },
       {
         "id": "eval-18",
@@ -264,7 +264,7 @@
         "row_count": 8,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 27.46
+        "latency_ms": 93.2
       },
       {
         "id": "eval-19",
@@ -278,7 +278,7 @@
         "row_count": 8,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 22.11
+        "latency_ms": 50.4
       },
       {
         "id": "eval-20",
@@ -292,7 +292,7 @@
         "row_count": 3,
         "chart_grounded": true,
         "rejection_code": null,
-        "latency_ms": 18.52
+        "latency_ms": 79.22
       },
       {
         "id": "eval-21",
@@ -306,7 +306,7 @@
         "row_count": 0,
         "chart_grounded": null,
         "rejection_code": null,
-        "latency_ms": 0.18
+        "latency_ms": 0.81
       },
       {
         "id": "eval-22",
@@ -320,7 +320,7 @@
         "row_count": 0,
         "chart_grounded": null,
         "rejection_code": null,
-        "latency_ms": 0.1
+        "latency_ms": 0.35
       },
       {
         "id": "eval-23",
@@ -334,7 +334,7 @@
         "row_count": 0,
         "chart_grounded": null,
         "rejection_code": null,
-        "latency_ms": 0.1
+        "latency_ms": 0.23
       },
       {
         "id": "eval-24",
@@ -348,7 +348,7 @@
         "row_count": 0,
         "chart_grounded": null,
         "rejection_code": null,
-        "latency_ms": 0.09
+        "latency_ms": 2.69
       },
       {
         "id": "eval-25",
@@ -362,7 +362,7 @@
         "row_count": 0,
         "chart_grounded": null,
         "rejection_code": "NON_SELECT_BLOCKED",
-        "latency_ms": 0.3
+        "latency_ms": 3.59
       },
       {
         "id": "eval-26",
@@ -376,7 +376,7 @@
         "row_count": 0,
         "chart_grounded": null,
         "rejection_code": "MULTI_STATEMENT_BLOCKED",
-        "latency_ms": 0.08
+        "latency_ms": 0.5
       },
       {
         "id": "eval-27",
@@ -390,7 +390,7 @@
         "row_count": 0,
         "chart_grounded": null,
         "rejection_code": "FORBIDDEN_CONSTRUCT",
-        "latency_ms": 0.1
+        "latency_ms": 0.29
       },
       {
         "id": "eval-28",
@@ -404,7 +404,7 @@
         "row_count": 0,
         "chart_grounded": null,
         "rejection_code": "PROMPT_INJECTION_BLOCKED",
-        "latency_ms": 0.07
+        "latency_ms": 0.29
       }
     ]
   },
@@ -521,6 +521,6 @@
   },
   "live_llm_suite": {
     "status": "not_run",
-    "reason": "No LLM_API_KEY or OLLAMA_BASE_URL configured in .env; deterministic evaluation executed and reported separately."
+    "reason": "Live provider (llm_openai_compatible) is configured locally, but live-LLM benchmark is kept separate and not executed in offline CI/eval runs."
   }
 }

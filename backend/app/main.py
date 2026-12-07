@@ -120,12 +120,19 @@ def health() -> HealthResponse:
             total_orders = int(res.rows[0][0])
     except Exception:
         total_orders = 0
+    active_model = None
+    if settings.execution_mode == "llm_openai_compatible":
+        active_model = settings.llm_model
+    elif settings.execution_mode == "llm_ollama":
+        active_model = settings.ollama_model
+
     return HealthResponse(
         status="ok",
         product=settings.app_name,
         version=settings.app_version,
         writes_enabled=False,
         execution_mode=settings.execution_mode,
+        llm_model=active_model,
         demo_reference_date=settings.demo_reference_date,
         currency=settings.currency_code,
         dataset_synthetic=True,

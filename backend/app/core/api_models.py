@@ -40,6 +40,7 @@ class HealthResponse(BaseModel):
     version: str
     writes_enabled: bool
     execution_mode: str
+    llm_model: str | None = None
     demo_reference_date: str
     currency: str
     dataset_synthetic: bool = True

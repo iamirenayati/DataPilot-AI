@@ -27,6 +27,7 @@ async def generate_sql_with_llm(
     language: str,
     previous_sql: str | None = None,
     previous_error: str | None = None,
+    context_hint: str | None = None,
 ) -> dict[str, Any]:
     """Request structured SQL plan JSON from OpenAI-compatible or Ollama endpoint."""
     mode = settings.execution_mode
@@ -40,12 +41,15 @@ async def generate_sql_with_llm(
         '{"sql": "...", "title_en": "...", "title_fa": "...", "preferred_chart": "line|bar|row|donut|grouped_bar|kpi", '
         '"metrics_used": ["..."], "assumptions_en": ["..."], "assumptions_fa": ["..."]}.\n'
         "Rules: Output ONE read-only SELECT or WITH CTE query using ONLY the allowlisted tables/columns below. "
-        "Never use DDL/DML/PRAGMA/ATTACH. Pre-aggregate returns by order_id before joining orders to avoid 1:N fan-out. "
+        "Always use exact column names from the schema; never use DDL/DML/PRAGMA/ATTACH or WITH RECURSIVE. "
+        "Pre-aggregate returns by order_id before joining orders to avoid 1:N fan-out. "
         "Never invent numbers or columns.\n\n"
         f"{schema_ctx}"
     )
 
     user_content = f"Question ({language}): {question}"
+    if context_hint:
+        user_content += f"\n\nPrior conversation context:\n{context_hint}"
     if previous_sql and previous_error:
         user_content += f"\n\nPrevious SQL failed with error '{previous_error}':\n{previous_sql}\nFix the SQL."
 
@@ -56,6 +60,7 @@ async def generate_sql_with_llm(
         payload = {
             "model": settings.llm_model,
             "temperature": 0.0,
+            "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_content},
@@ -87,5 +92,10 @@ async def generate_sql_with_llm(
     if cleaned.startswith("```"):
         cleaned = cleaned.split("\n", 1)[-1]
         if cleaned.endswith("```"):
-            cleaned = cleaned.rsplit("```", 1)[0]
-    return json.loads(cleaned.strip())
+            cleaned = cleaned.rsplit("```", 1)[0].strip()
+    if not cleaned.startswith("{"):
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            cleaned = cleaned[start : end + 1]
+    return json.loads(cleaned)

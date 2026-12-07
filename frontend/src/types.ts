@@ -6,6 +6,7 @@ export interface HealthInfo {
   version: string
   writes_enabled: boolean
   execution_mode: string
+  llm_model?: string | null
   demo_reference_date: string
   currency: string
   dataset_synthetic: boolean

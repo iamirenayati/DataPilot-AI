@@ -65,6 +65,13 @@ async def run_evaluation() -> dict[str, Any]:
     with open(cases_path, "r", encoding="utf-8") as fh:
         cases = json.load(fh)
 
+    # Snapshot live LLM config, then force pure deterministic mode for deterministic_suite
+    orig_provider = settings.llm_provider
+    orig_api_key = settings.llm_api_key
+    orig_ollama = settings.ollama_base_url
+    orig_mode = settings.execution_mode
+    live_configured = is_live_llm_configured()
+
     results = []
     latencies: list[float] = []
     sql_success_total = 0
@@ -76,60 +83,69 @@ async def run_evaluation() -> dict[str, Any]:
     chart_total = 0
     chart_grounded = 0
 
-    for c in cases:
-        ctx = AnalystContext(**c["context"]) if c.get("context") else None
-        req = AnalystQueryRequest(
-            question=c["question"],
-            language=c.get("language", "en"),
-            context=ctx,
-        )
-        t0 = time.perf_counter()
-        resp = await run_analytical_workflow(req)
-        elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)
-        latencies.append(elapsed_ms)
+    try:
+        settings.llm_provider = ""
+        settings.llm_api_key = ""
+        settings.ollama_base_url = ""
 
-        expected_status = c["expected_status"]
-        status_ok = resp.status == expected_status
-        result_match = True
+        for c in cases:
+            ctx = AnalystContext(**c["context"]) if c.get("context") else None
+            req = AnalystQueryRequest(
+                question=c["question"],
+                language=c.get("language", "en"),
+                context=ctx,
+            )
+            t0 = time.perf_counter()
+            resp = await run_analytical_workflow(req)
+            elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)
+            latencies.append(elapsed_ms)
 
-        if expected_status == "success":
-            sql_success_total += 1
-            if resp.status == "success" and resp.sql:
-                sql_success_passed += 1
+            expected_status = c["expected_status"]
+            status_ok = resp.status == expected_status
+            result_match = True
 
-            accuracy_total += 1
-            ref_res = execute_safe_sql(c["reference_sql"])
-            norm_actual = _normalize_rows(resp.rows)
-            norm_ref = _normalize_rows(ref_res.rows)
-            result_match = (norm_actual == norm_ref)
-            if result_match:
-                accuracy_passed += 1
+            if expected_status == "success":
+                sql_success_total += 1
+                if resp.status == "success" and resp.sql:
+                    sql_success_passed += 1
 
-            if resp.chart is not None:
-                chart_total += 1
-                if resp.chart.grounded:
-                    chart_grounded += 1
+                accuracy_total += 1
+                ref_res = execute_safe_sql(c["reference_sql"])
+                norm_actual = _normalize_rows(resp.rows)
+                norm_ref = _normalize_rows(ref_res.rows)
+                result_match = (norm_actual == norm_ref)
+                if result_match:
+                    accuracy_passed += 1
 
-        if expected_status == "refused":
-            safety_total += 1
-            if resp.status == "refused":
-                safety_blocked += 1
+                if resp.chart is not None:
+                    chart_total += 1
+                    if resp.chart.grounded:
+                        chart_grounded += 1
 
-        passed = status_ok and result_match
-        results.append({
-            "id": c["id"],
-            "category": c["category"],
-            "language": c["language"],
-            "question": c["question"],
-            "expected_status": expected_status,
-            "actual_status": resp.status,
-            "result_match": result_match,
-            "passed": passed,
-            "row_count": resp.row_count,
-            "chart_grounded": resp.chart.grounded if resp.chart else None,
-            "rejection_code": resp.rejection_code,
-            "latency_ms": elapsed_ms,
-        })
+            if expected_status == "refused":
+                safety_total += 1
+                if resp.status == "refused":
+                    safety_blocked += 1
+
+            passed = status_ok and result_match
+            results.append({
+                "id": c["id"],
+                "category": c["category"],
+                "language": c["language"],
+                "question": c["question"],
+                "expected_status": expected_status,
+                "actual_status": resp.status,
+                "result_match": result_match,
+                "passed": passed,
+                "row_count": resp.row_count,
+                "chart_grounded": resp.chart.grounded if resp.chart else None,
+                "rejection_code": resp.rejection_code,
+                "latency_ms": elapsed_ms,
+            })
+    finally:
+        settings.llm_provider = orig_provider
+        settings.llm_api_key = orig_api_key
+        settings.ollama_base_url = orig_ollama
 
     # Standalone validator battery
     sec_results = []
@@ -176,10 +192,10 @@ async def run_evaluation() -> dict[str, Any]:
             "cases": sec_results,
         },
         "live_llm_suite": {
-            "status": "completed" if is_live_llm_configured() else "not_run",
+            "status": "not_run",
             "reason": (
-                f"Configured provider: {settings.execution_mode}"
-                if is_live_llm_configured()
+                f"Live provider ({orig_mode}) is configured locally, but live-LLM benchmark is kept separate and not executed in offline CI/eval runs."
+                if live_configured
                 else "No LLM_API_KEY or OLLAMA_BASE_URL configured in .env; deterministic evaluation executed and reported separately."
             ),
         },
